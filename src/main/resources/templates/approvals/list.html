@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Approvals')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('approvals')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Approval Workflow')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Document</th><th>Requested By</th><th>Status</th><th>Comments</th><th>Decision</th></tr></thead>
+          <tbody>
+            <tr th:each="a : ${approvals}">
+              <td><a th:href="@{'/documents/' + ${a.document.id}}" th:text="${a.document.title}">Doc</a></td>
+              <td th:text="${a.requestedBy.name}">Req</td>
+              <td><span class="badge" th:classappend="'badge-' + ${a.status}" th:text="${a.status}">PENDING</span></td>
+              <td th:text="${a.comments}">Notes</td>
+              <td>
+                <div th:if="${a.status.name() == 'PENDING'}" sec:authorize="hasRole('ADMIN')" class="inline-form">
+                  <form th:action="@{'/approvals/' + ${a.id} + '/decide'}" method="post">
+                    <input type="hidden" name="approve" value="true">
+                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                  </form>
+                  <form th:action="@{'/approvals/' + ${a.id} + '/decide'}" method="post">
+                    <input type="hidden" name="approve" value="false">
+                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                  </form>
+                </div>
+                <span th:if="${a.approvedBy != null}" th:text="'By ' + ${a.approvedBy.name}"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

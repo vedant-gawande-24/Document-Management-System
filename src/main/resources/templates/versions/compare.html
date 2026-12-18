@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compare Versions')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('documents')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Version Comparison')}"></header>
+    <main class="content">
+      <div class="page-header">
+        <h1 th:text="'Compare: ' + ${doc.title}">Compare</h1>
+        <a th:href="@{'/versions/' + ${doc.id}}" class="btn btn-secondary">Back to Versions</a>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2 th:text="'Version v' + ${ver1.versionNumber} + ' — ' + ${ver1.fileName}">v1</h2>
+          <p style="font-size:12.5px; color:#64748b;">
+            Size: <strong th:text="${ver1.formattedSize}"></strong> |
+            SHA-256: <code th:text="${hash1}"></code> |
+            Notes: <span th:text="${ver1.changeNotes}"></span>
+          </p>
+          <div class="preview-box" th:text="${text1}"></div>
+        </div>
+        <div class="card">
+          <h2 th:text="'Version v' + ${ver2.versionNumber} + ' — ' + ${ver2.fileName}">v2</h2>
+          <p style="font-size:12.5px; color:#64748b;">
+            Size: <strong th:text="${ver2.formattedSize}"></strong> |
+            SHA-256: <code th:text="${hash2}"></code> |
+            Notes: <span th:text="${ver2.changeNotes}"></span>
+          </p>
+          <div class="preview-box" th:text="${text2}"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

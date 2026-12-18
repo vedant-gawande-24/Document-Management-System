@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 style="margin:0 0 6px; color:#1e3a8a;">DOCMANAGER</h1>
+    <p style="margin:0 0 18px; color:#64748b;">Enterprise Document Management System (JV-EN-005)</p>
+    <div th:if="${param.error}" class="alert alert-error">Invalid email or password.</div>
+    <div th:if="${param.logout}" class="alert alert-success">You have signed out.</div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <form th:action="@{/login}" method="post">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="admin@docmanager.local">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn" style="width:100%;">Sign In</button>
+    </form>
+    <p style="margin-top:14px; font-size:13px; text-align:center;">
+      New here? <a th:href="@{/register}">Create an account</a>
+    </p>
+    <div style="margin-top:16px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:12px; color:#475569;">
+      <strong>Seeded Demo Accounts:</strong><br>
+      Admin: <code>admin@docmanager.local</code> / <code>admin123</code><br>
+      Editor: <code>editor@docmanager.local</code> / <code>editor123</code><br>
+      Viewer: <code>viewer@docmanager.local</code> / <code>viewer123</code>
+    </div>
+  </div>
+</div>
+</body>
+</html>

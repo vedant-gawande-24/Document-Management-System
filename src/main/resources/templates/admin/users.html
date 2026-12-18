@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User Management')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('admin')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('User &amp; Role Administration')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Current Role</th><th>Update Role</th></tr></thead>
+          <tbody>
+            <tr th:each="u : ${users}">
+              <td th:text="${u.name}">Name</td>
+              <td th:text="${u.email}">Email</td>
+              <td><span class="badge" th:text="${u.role}">ROLE</span></td>
+              <td>
+                <form th:action="@{'/admin/users/' + ${u.id} + '/role'}" method="post" class="inline-form">
+                  <select name="role">
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${u.role == r}"></option>
+                  </select>
+                  <button type="submit" class="btn btn-sm">Update</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

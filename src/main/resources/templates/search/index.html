@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Search Documents')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('search')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Search')}"></header>
+    <main class="content">
+      <div class="card">
+        <h2>Filter &amp; Search Repository</h2>
+        <form th:action="@{/search}" method="get" class="inline-form">
+          <input type="text" name="keyword" th:value="${criteria.keyword}" placeholder="Title, description, or filename..." style="min-width:240px;">
+          <select name="categoryId">
+            <option value="">All Categories</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${criteria.categoryId == c.id}"></option>
+          </select>
+          <select name="status">
+            <option value="">All Statuses</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}" th:selected="${criteria.status == s}"></option>
+          </select>
+          <select name="tag">
+            <option value="">All Tags</option>
+            <option th:each="t : ${tags}" th:value="${t.name}" th:text="'#' + ${t.name}" th:selected="${criteria.tag == t.name}"></option>
+          </select>
+          <button type="submit" class="btn">Search</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 th:text="${#lists.size(results)} + ' Matching Document(s)'">Results</h3>
+        <table>
+          <thead><tr><th>Title</th><th>Category</th><th>Version</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr th:each="d : ${results}">
+              <td><a th:href="@{'/documents/' + ${d.id}}" th:text="${d.title}">Doc</a></td>
+              <td th:text="${d.category != null ? d.category.name : '-'}">Cat</td>
+              <td th:text="'v' + ${d.version}">v1</td>
+              <td><span class="badge" th:classappend="'badge-' + ${d.status}" th:text="${d.status.label}">Status</span></td>
+              <td><a th:href="@{'/documents/' + ${d.id}}" class="btn btn-sm">Open</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' | DOCMANAGER'">DOCMANAGER</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar(activeNav)">
+  <div class="brand">DOC<span>MANAGER</span></div>
+  <a th:href="@{/dashboard}" class="nav-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">Dashboard</a>
+  <a th:href="@{/documents}" class="nav-link" th:classappend="${activeNav == 'documents'} ? ' active'">Documents</a>
+  <a th:href="@{/search}" class="nav-link" th:classappend="${activeNav == 'search'} ? ' active'">Search</a>
+  <a th:href="@{/categories}" class="nav-link" th:classappend="${activeNav == 'categories'} ? ' active'">Categories</a>
+  <a th:href="@{/tags}" class="nav-link" th:classappend="${activeNav == 'tags'} ? ' active'">Tags</a>
+  <a th:href="@{/approvals}" class="nav-link" th:classappend="${activeNav == 'approvals'} ? ' active'">Approvals</a>
+  <a th:href="@{/shares}" class="nav-link" th:classappend="${activeNav == 'shares'} ? ' active'">External Shares</a>
+  <a th:href="@{/favorites}" class="nav-link" th:classappend="${activeNav == 'favorites'} ? ' active'">Favorites</a>
+  <a th:href="@{/audit}" class="nav-link" th:classappend="${activeNav == 'audit'} ? ' active'">Audit Trail</a>
+  <a th:href="@{/admin/users}" class="nav-link" sec:authorize="hasRole('ADMIN')" th:classappend="${activeNav == 'admin'} ? ' active'">User Admin</a>
+  <div class="sidebar-footer">
+    <div th:if="${currentUser != null}">
+      <strong th:text="${currentUser.name}">User</strong><br>
+      <span th:text="${currentUser.role}">ROLE</span>
+    </div>
+    <form th:action="@{/logout}" method="post" style="margin-top:8px;">
+      <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Sign Out</button>
+    </form>
+  </div>
+</aside>
+
+<header class="topbar" th:fragment="topbar(pageTitle)">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <button type="button" class="btn btn-secondary btn-sm menu-toggle" onclick="toggleSidebar()">Menu</button>
+    <strong th:text="${pageTitle}">DOCMANAGER</strong>
+  </div>
+  <div th:if="${currentUser != null}" style="font-size:13px; color:#475569;">
+    Signed in as <strong th:text="${currentUser.email}">user@example.com</strong>
+  </div>
+</header>
+
+<div th:fragment="alerts">
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Favorites')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('favorites')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Favorite Documents')}"></header>
+    <main class="content">
+      <div class="card">
+        <table>
+          <thead><tr><th>Document</th><th>Version</th><th>Status</th><th>Added At</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr th:each="f : ${favorites}">
+              <td><a th:href="@{'/documents/' + ${f.document.id}}" th:text="${f.document.title}">Doc</a></td>
+              <td th:text="'v' + ${f.document.version}">v1</td>
+              <td><span class="badge" th:classappend="'badge-' + ${f.document.status}" th:text="${f.document.status.label}">Status</span></td>
+              <td th:text="${#temporals.format(f.addedAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+              <td><a th:href="@{'/documents/' + ${f.document.id}}" class="btn btn-sm">Open</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Version History')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('documents')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Version Control History')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="page-header">
+        <h1 th:text="'Versions — ' + ${doc.title}">Versions</h1>
+        <a th:href="@{'/documents/' + ${doc.id}}" class="btn btn-secondary">Back to Document</a>
+      </div>
+
+      <div class="card" sec:authorize="hasAnyRole('ADMIN','EDITOR')">
+        <h3>Upload New Version</h3>
+        <form th:action="@{'/versions/' + ${doc.id} + '/upload'}" method="post" enctype="multipart/form-data" class="inline-form">
+          <input type="file" name="file" required>
+          <input type="text" name="changeNotes" placeholder="Describe what changed..." style="min-width:260px;" required>
+          <button type="submit" class="btn">Upload New Version</button>
+        </form>
+      </div>
+
+      <div class="card" th:if="${#lists.size(versions) >= 2}">
+        <h3>Compare Two Versions</h3>
+        <form th:action="@{'/versions/' + ${doc.id} + '/compare'}" method="get" class="inline-form">
+          <select name="v1">
+            <option th:each="v : ${versions}" th:value="${v.versionNumber}" th:text="'v' + ${v.versionNumber} + ' (' + ${v.fileName} + ')'"></option>
+          </select>
+          <span>vs.</span>
+          <select name="v2">
+            <option th:each="v : ${versions}" th:value="${v.versionNumber}" th:text="'v' + ${v.versionNumber} + ' (' + ${v.fileName} + ')'"></option>
+          </select>
+          <button type="submit" class="btn btn-secondary">Compare Side-by-Side</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr><th>Version</th><th>File</th><th>Size</th><th>Uploaded By</th><th>Change Notes</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr th:each="v : ${versions}">
+              <td><strong th:text="'v' + ${v.versionNumber}">v1</strong></td>
+              <td th:text="${v.fileName}">file</td>
+              <td th:text="${v.formattedSize}">1 KB</td>
+              <td th:text="${v.uploadedBy.name}">User</td>
+              <td th:text="${v.changeNotes}">Notes</td>
+              <td><span class="badge" th:classappend="${v.current ? 'badge-PUBLISHED' : 'badge-DRAFT'}" th:text="${v.current ? 'Current' : 'Archived'}"></span></td>
+              <td class="inline-form">
+                <a th:href="@{'/versions/' + ${doc.id} + '/download/' + ${v.versionNumber}}" class="btn btn-secondary btn-sm">Download</a>
+                <form th:if="${!v.current}" sec:authorize="hasAnyRole('ADMIN','EDITOR')" th:action="@{'/versions/' + ${doc.id} + '/rollback/' + ${v.versionNumber}}" method="post">
+                  <button type="submit" class="btn btn-sm">Rollback</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

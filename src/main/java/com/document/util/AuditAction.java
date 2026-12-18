@@ -1,0 +1,20 @@
+package com.document.util;
+
+public enum AuditAction {
+    UPLOAD,
+    VIEW,
+    DOWNLOAD,
+    EDIT_METADATA,
+    NEW_VERSION,
+    ROLLBACK_VERSION,
+    DELETE,
+    GRANT_PERMISSION,
+    REVOKE_PERMISSION,
+    SHARE_EXTERNAL,
+    REVOKE_SHARE,
+    REQUEST_APPROVAL,
+    APPROVE_DOCUMENT,
+    REJECT_DOCUMENT,
+    ADD_COMMENT,
+    FAVORITE_TOGGLE
+}

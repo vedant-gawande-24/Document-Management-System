@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Permissions')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('documents')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Access Permissions')}"></header>
+    <main class="content">
+      <div class="page-header">
+        <h1 th:text="'Permissions — ' + ${doc.title}">Permissions</h1>
+        <a th:href="@{'/documents/' + ${doc.id}}" class="btn btn-secondary">Back to Document</a>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>User</th><th>Permission Level</th><th>Granted By</th><th>Granted At</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${permissions}">
+              <td th:text="${p.user.name + ' (' + p.user.email + ')'}">User</td>
+              <td><span class="badge" th:text="${p.permissionLevel.label}">READ</span></td>
+              <td th:text="${p.grantedBy.name}">Admin</td>
+              <td th:text="${#temporals.format(p.grantedAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

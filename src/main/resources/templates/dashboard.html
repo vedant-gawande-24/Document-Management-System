@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Operations Dashboard')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="page-header">
+        <h1>Document Analytics &amp; Overview</h1>
+        <a th:href="@{/documents/new}" class="btn" sec:authorize="hasAnyRole('ADMIN','EDITOR')">+ Upload Document</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Documents</div><div class="kpi-value" th:text="${stats.totalDocuments}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Published</div><div class="kpi-value" th:text="${stats.publishedCount}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Drafts</div><div class="kpi-value" th:text="${stats.draftCount}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Under Review</div><div class="kpi-value" th:text="${stats.underReviewCount}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pending Approvals</div><div class="kpi-value" th:text="${stats.pendingApprovals}">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Storage Used</div><div class="kpi-value" th:text="${stats.storageUsed}">0 B</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Recent Documents</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Version</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr th:each="d : ${recentDocuments}">
+                <td><a th:href="@{'/documents/' + ${d.id}}" th:text="${d.title}">Doc</a></td>
+                <td th:text="'v' + ${d.version}">v1</td>
+                <td><span class="badge" th:classappend="'badge-' + ${d.status}" th:text="${d.status.label}">Draft</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Recent Audit Activity</h2>
+          <table>
+            <thead><tr><th>Action</th><th>User</th><th>Details</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${recentAudit}">
+                <td><span class="badge" th:text="${a.action}">ACTION</span></td>
+                <td th:text="${a.user != null ? a.user.name : 'System'}">User</td>
+                <td th:text="${a.details}">Details</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

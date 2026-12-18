@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Documents')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('documents')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Repository')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="page-header">
+        <h1>All Documents</h1>
+        <a th:href="@{/documents/new}" class="btn" sec:authorize="hasAnyRole('ADMIN','EDITOR')">+ Upload Document</a>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>Title</th><th>Category</th><th>Version</th><th>Size</th><th>Status</th><th>Uploaded By</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${documents}">
+              <td><a th:href="@{'/documents/' + ${d.id}}" th:text="${d.title}">Title</a></td>
+              <td th:text="${d.category != null ? d.category.name : 'Uncategorized'}">Cat</td>
+              <td th:text="'v' + ${d.version}">v1</td>
+              <td th:text="${d.formattedSize}">1 KB</td>
+              <td><span class="badge" th:classappend="'badge-' + ${d.status}" th:text="${d.status.label}">Status</span></td>
+              <td th:text="${d.uploadedBy.name}">User</td>
+              <td>
+                <a th:href="@{'/documents/' + ${d.id}}" class="btn btn-sm">Open</a>
+                <a th:href="@{'/versions/' + ${d.id}}" class="btn btn-secondary btn-sm">Versions</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('categories')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Categories')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="card" sec:authorize="hasAnyRole('ADMIN','EDITOR')">
+        <h3>Add Category</h3>
+        <form th:action="@{/categories/save}" method="post" class="inline-form">
+          <input type="text" name="name" placeholder="Category name" required>
+          <input type="text" name="description" placeholder="Description" style="min-width:260px;">
+          <select name="parentId">
+            <option value="">No Parent (Root)</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+          </select>
+          <button type="submit" class="btn">Save</button>
+        </form>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Name</th><th>Description</th><th>Parent</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr th:each="c : ${categories}">
+              <td><strong th:text="${c.name}">Name</strong></td>
+              <td th:text="${c.description}">Desc</td>
+              <td th:text="${c.parent != null ? c.parent.name : '-'}">Parent</td>
+              <td>
+                <form sec:authorize="hasAnyRole('ADMIN','EDITOR')" th:action="@{'/categories/delete/' + ${c.id}}" method="post">
+                  <button type="submit" class="btn btn-danger btn-sm">Archive</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

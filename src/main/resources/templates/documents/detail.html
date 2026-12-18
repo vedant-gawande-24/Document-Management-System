@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${doc.title})}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('documents')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Document Detail')}"></header>
+    <main class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="page-header">
+        <div>
+          <h1 th:text="${doc.title}">Document</h1>
+          <span class="badge" th:classappend="'badge-' + ${doc.status}" th:text="${doc.status.label}">Status</span>
+          <span class="badge" th:text="'v' + ${doc.version}">v1</span>
+          <span class="badge" th:each="t : ${tags}" th:text="'#' + ${t.name}">#tag</span>
+        </div>
+        <div class="inline-form">
+          <a th:href="@{'/documents/' + ${doc.id} + '/download'}" class="btn">Download</a>
+          <a th:href="@{'/versions/' + ${doc.id}}" class="btn btn-secondary">Version History</a>
+          <a th:if="${canWrite}" th:href="@{'/documents/' + ${doc.id} + '/edit'}" class="btn btn-secondary">Edit</a>
+          <form th:action="@{'/favorites/toggle/' + ${doc.id}}" method="post">
+            <button type="submit" class="btn btn-secondary" th:text="${isFavorite ? 'Unfavorite' : 'Favorite'}">Favorite</button>
+          </form>
+          <form th:if="${canAdmin}" th:action="@{'/documents/' + ${doc.id} + '/delete'}" method="post" onsubmit="return confirm('Archive this document?');">
+            <button type="submit" class="btn btn-danger">Archive</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <p th:text="${doc.description}">Description</p>
+        <div style="font-size:13px; color:#475569; display:flex; flex-wrap:wrap; gap:18px;">
+          <span><strong>File:</strong> <span th:text="${doc.fileName}">file</span></span>
+          <span><strong>Size:</strong> <span th:text="${doc.formattedSize}">1 KB</span></span>
+          <span><strong>Type:</strong> <span th:text="${doc.fileType}">text/plain</span></span>
+          <span><strong>SHA-256:</strong> <code th:text="${checksum}">abc</code></span>
+          <span><strong>Owner:</strong> <span th:text="${doc.uploadedBy.name}">Owner</span></span>
+        </div>
+        <div th:if="${isTextPreview}" style="margin-top:14px;">
+          <h3>Live Text Preview</h3>
+          <div class="preview-box" th:text="${previewContent}"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Access Permissions</h3>
+          <form th:if="${canAdmin}" th:action="@{'/permissions/' + ${doc.id} + '/grant'}" method="post" class="inline-form" style="margin-bottom:12px;">
+            <select name="userId" required>
+              <option th:each="u : ${allUsers}" th:value="${u.id}" th:text="${u.name + ' (' + u.email + ')'}"></option>
+            </select>
+            <select name="permissionLevel">
+              <option th:each="lvl : ${permissionLevels}" th:value="${lvl}" th:text="${lvl.label}"></option>
+            </select>
+            <button type="submit" class="btn btn-sm">Grant</button>
+          </form>
+          <table>
+            <thead><tr><th>User</th><th>Level</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr th:each="p : ${permissions}">
+                <td th:text="${p.user.email}">user</td>
+                <td><span class="badge" th:text="${p.permissionLevel}">READ</span></td>
+                <td>
+                  <form th:if="${canAdmin}" th:action="@{'/permissions/' + ${doc.id} + '/revoke/' + ${p.id}}" method="post">
+                    <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>External Sharing &amp; Approval</h3>
+          <form th:if="${canWrite}" th:action="@{'/shares/' + ${doc.id} + '/create'}" method="post" class="inline-form" style="margin-bottom:12px;">
+            <input type="email" name="email" placeholder="external@partner.com" required>
+            <input type="number" name="expiryDays" value="7" min="1" max="90" style="width:70px;">
+            <button type="submit" class="btn btn-sm">Share Link</button>
+          </form>
+          <form th:if="${canWrite}" th:action="@{'/approvals/request/' + ${doc.id}}" method="post" class="inline-form" style="margin-bottom:12px;">
+            <input type="text" name="comments" placeholder="Approval note...">
+            <button type="submit" class="btn btn-success btn-sm">Request Approval</button>
+          </form>
+          <div th:each="s : ${shares}" style="font-size:12.5px; padding:6px 0; border-bottom:1px solid #e2e8f0;">
+            <strong th:text="${s.sharedWithEmail}">ext</strong> —
+            <a th:href="@{'/shared/' + ${s.shareToken}}" target="_blank" th:text="'/shared/' + ${s.shareToken}">link</a>
+            <span class="badge" th:text="${s.active && !s.expired ? 'Active' : 'Inactive'}"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Comments</h3>
+          <form th:action="@{'/comments/' + ${doc.id}}" method="post" style="margin-bottom:12px;">
+            <textarea name="comment" placeholder="Write a review comment..." required></textarea>
+            <button type="submit" class="btn btn-sm" style="margin-top:6px;">Post Comment</button>
+          </form>
+          <div th:each="c : ${comments}" style="padding:8px 0; border-bottom:1px solid #e2e8f0;">
+            <strong th:text="${c.user.name}">User</strong>
+            <span style="font-size:12px; color:#64748b;" th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm')}">date</span>
+            <p style="margin:4px 0 0;" th:text="${c.comment}">Comment</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Document Audit</h3>
+          <table>
+            <thead><tr><th>Action</th><th>User</th><th>Details</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${auditLogs}">
+                <td><span class="badge" th:text="${a.action}">ACT</span></td>
+                <td th:text="${a.user != null ? a.user.name : 'System'}">User</td>
+                <td th:text="${a.details}">Details</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

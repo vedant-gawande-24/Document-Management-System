@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1 style="margin:0 0 6px; color:#1e3a8a;">Create Account</h1>
+    <p style="margin:0 0 18px; color:#64748b;">Join DOCMANAGER with role-based access</p>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <form th:action="@{/register}" method="post">
+      <div class="form-group"><label>Full Name</label><input type="text" name="name" required></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" required minlength="6"></div>
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role">
+          <option value="VIEWER">Viewer (Read &amp; Comment)</option>
+          <option value="EDITOR">Editor (Upload, Edit &amp; Version)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn" style="width:100%;">Register</button>
+    </form>
+    <p style="margin-top:14px; font-size:13px; text-align:center;">
+      Already registered? <a th:href="@{/login}">Sign in</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

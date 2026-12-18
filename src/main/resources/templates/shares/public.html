@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shared Document')}"></head>
+<body>
+<div class="auth-wrap">
+  <div class="card" style="max-width:720px; width:100%;">
+    <div th:if="${expired}">
+      <h2>Share Link Expired or Revoked</h2>
+      <p>This external document link is no longer active. Please contact the document owner for a new link.</p>
+    </div>
+    <div th:if="${!expired}">
+      <div style="font-size:12px; color:#64748b; text-transform:uppercase;">DOCMANAGER External Share</div>
+      <h1 style="margin:6px 0;" th:text="${doc.title}">Document</h1>
+      <p th:text="${doc.description}"></p>
+      <p style="font-size:13px; color:#475569;">
+        Shared by <strong th:text="${share.sharedBy.name}">Owner</strong> |
+        Version <strong th:text="'v' + ${doc.version}">v1</strong> |
+        File <strong th:text="${doc.fileName}">file</strong>
+      </p>
+      <div th:if="${isTextPreview}" class="preview-box" style="margin:12px 0;" th:text="${previewContent}"></div>
+      <a th:href="@{'/shared/' + ${share.shareToken} + '/download'}" class="btn">Download File</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

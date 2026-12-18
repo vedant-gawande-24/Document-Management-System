@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit Trail')}"></head>
+<body>
+<div class="app-shell">
+  <aside th:replace="~{fragments/layout :: sidebar('audit')}"></aside>
+  <div class="main-area">
+    <header th:replace="~{fragments/layout :: topbar('Compliance Audit Trail')}"></header>
+    <main class="content">
+      <div class="page-header">
+        <h1>Audit Trail Log</h1>
+        <a th:href="@{/audit/export/pdf}" class="btn">Export Audit PDF</a>
+      </div>
+      <div class="card">
+        <form th:action="@{/audit}" method="get" class="inline-form" style="margin-bottom:12px;">
+          <select name="action">
+            <option value="">All Actions</option>
+            <option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${selectedAction == a}"></option>
+          </select>
+          <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+        </form>
+        <table>
+          <thead><tr><th>Timestamp</th><th>Action</th><th>Document</th><th>User</th><th>IP</th><th>Details</th></tr></thead>
+          <tbody>
+            <tr th:each="l : ${logs}">
+              <td th:text="${#temporals.format(l.timestamp, 'yyyy-MM-dd HH:mm:ss')}">Time</td>
+              <td><span class="badge" th:text="${l.action}">ACTION</span></td>
+              <td th:text="${l.document != null ? l.document.title : 'System'}">Doc</td>
+              <td th:text="${l.user != null ? l.user.email : 'System'}">User</td>
+              <td th:text="${l.ipAddress}">127.0.0.1</td>
+              <td th:text="${l.details}">Details</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
