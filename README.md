@@ -17,7 +17,7 @@ Official Task Link: https://www.freeinternships.in/java-full-stack-internship/fr
    ```bash
    cp .env.example .env
    ```
-   *(Optional: change `SERVER_PORT=8080` or `MYSQL_HOST_PORT=3307` in `.env` if needed.)*
+   *(Optional: change `SERVER_PORT=8092` or `MYSQL_HOST_PORT=3307` in `.env` if needed.)*
 2. Start MySQL 8 and Mailpit via Docker Compose:
    ```bash
    docker compose up -d
@@ -26,7 +26,7 @@ Official Task Link: https://www.freeinternships.in/java-full-stack-internship/fr
    ```bash
    mvn spring-boot:run
    ```
-4. Open `http://localhost:8091` in your browser.
+4. Open `http://localhost:8092` in your browser.
 
 ## Seeded Demo Accounts
 | Role | Email | Password |
