@@ -9,5 +9,5 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/docmanager-1.0.0.jar app.jar
 RUN mkdir -p /app/uploads
-EXPOSE 8080
+EXPOSE 8092
 ENTRYPOINT ["java", "-jar", "app.jar"]
